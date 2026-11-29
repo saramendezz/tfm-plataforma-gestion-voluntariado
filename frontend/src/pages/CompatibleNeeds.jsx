@@ -10,7 +10,7 @@ function scoreLevel(score) {
 }
 
 export default function CompatibleNeeds() {
-  useTitle("Necesidades para mí");
+  useTitle("Dónde ayudar");
   const [needs, setNeeds] = useState(null);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState(null);
@@ -65,7 +65,7 @@ export default function CompatibleNeeds() {
 
   return (
     <>
-      <h1>Necesidades para mí</h1>
+      <h1>Dónde ayudar</h1>
       <p className="hint">
         Necesidades abiertas que encajan con tu disponibilidad, tus habilidades y tu distancia
         máxima de desplazamiento, ordenadas de mayor a menor compatibilidad. Tú decides si te

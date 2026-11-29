@@ -1,4 +1,4 @@
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
 
 const ROLE_LABELS = {
@@ -19,12 +19,12 @@ export default function Layout() {
   return (
     <>
       <header className="topbar">
-        <strong>Plataforma de voluntariado</strong>
+        <Link to="/" className="brand">Plataforma de voluntariado</Link>
         {user?.role === "volunteer" && (
           <nav>
             <NavLink to="/perfil-voluntario">Mi perfil</NavLink>
             <NavLink to="/disponibilidad">Disponibilidad</NavLink>
-            <NavLink to="/necesidades-compatibles">Necesidades para mí</NavLink>
+            <NavLink to="/necesidades-compatibles">Dónde ayudar</NavLink>
             <NavLink to="/mis-participaciones">Mis participaciones</NavLink>
           </nav>
         )}

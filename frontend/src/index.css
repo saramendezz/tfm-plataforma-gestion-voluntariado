@@ -230,3 +230,27 @@ button.secondary, .button.secondary {
 }
 .details dd { margin: 0; }
 .details .pre { white-space: pre-line; }
+
+/* Portada */
+.brand { font-weight: 700; font-size: 1.05rem; }
+.topbar a.brand:hover { border-bottom-color: transparent; }
+
+.home-grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin-top: 1rem; }
+.tile {
+  display: flex; flex-direction: column; gap: 0.35rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.tile:hover { border-color: var(--primary); transform: translateY(-1px); }
+.tile-number {
+  width: 1.75rem; height: 1.75rem;
+  display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 999px; background: #dbeafe; color: #1e40af;
+  font-size: 0.85rem; font-weight: 700;
+}
