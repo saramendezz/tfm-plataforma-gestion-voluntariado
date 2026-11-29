@@ -218,3 +218,86 @@ def test_participation_permissions(postal_codes, first_aid):
     anonymous = APIClient()
     assert anonymous.post(f"/api/needs/{need.id}/accept/").status_code == 401
     assert anonymous.get(f"/api/needs/{need.id}/participants/").status_code == 401
+
+def my_participations(vol):
+    r = client_for(vol.user).get("/api/participations/")
+    assert r.status_code == 200
+    return r.data
+
+
+def need_with_details(org, first_aid):
+    need = make_need(org, skills=[first_aid])
+    need.meeting_point = "Calle Mayor 1, Barcelona"
+    need.instructions = "Preguntar por Marta en la entrada"
+    need.save()
+    return need
+
+
+@pytest.mark.django_db
+def test_details_visible_to_confirmed_volunteer(postal_codes, first_aid):
+    org = make_org()
+    need = need_with_details(org, first_aid)
+    vol = make_volunteer("ana", skills=[first_aid])
+    r = accept(vol, need)
+    assert r.status_code == 201
+    assert r.data["details"]["meeting_point"] == "Calle Mayor 1, Barcelona"
+
+    item = my_participations(vol)[0]
+    assert item["details"]["meeting_point"] == "Calle Mayor 1, Barcelona"
+    assert item["details"]["instructions"] == "Preguntar por Marta en la entrada"
+    assert item["details"]["contact"]["name"] == org.name
+    assert item["details"]["contact"]["email"] == org.user.email
+
+
+@pytest.mark.django_db
+@pytest.mark.parametrize("ended_status", ["withdrawn", "removed"])
+def test_details_hidden_when_participation_ended(postal_codes, first_aid, ended_status):
+    need = need_with_details(make_org(), first_aid)
+    vol = make_volunteer("ana", skills=[first_aid])
+    participation_id = accept(vol, need).data["id"]
+    Participation.objects.filter(pk=participation_id).update(status=ended_status)
+
+    item = my_participations(vol)[0]
+    assert item["status"] == ended_status
+    assert item["details"] is None
+
+
+@pytest.mark.django_db
+def test_details_not_exposed_in_compatible_needs(postal_codes, first_aid):
+    need = need_with_details(make_org(), first_aid)
+    vol = make_volunteer("ana", skills=[first_aid])
+    accept(vol, need)
+
+    r = client_for(vol.user).get("/api/needs/compatible/")
+    assert r.status_code == 200
+    item = next(n for n in r.data if n["id"] == need.id)
+    assert "meeting_point" not in item
+    assert "instructions" not in item
+
+
+@pytest.mark.django_db
+def test_volunteer_cannot_read_need_detail(postal_codes, first_aid):
+    need = need_with_details(make_org(), first_aid)
+    vol = make_volunteer("ana", skills=[first_aid])
+    assert client_for(vol.user).get(f"/api/needs/{need.id}/").status_code == 403
+
+
+@pytest.mark.django_db
+def test_other_organization_cannot_read_details(postal_codes, first_aid):
+    need = need_with_details(make_org("org1"), first_aid)
+    other = make_org("org2")
+    assert client_for(other.user).get(f"/api/needs/{need.id}/").status_code == 404
+
+
+@pytest.mark.django_db
+def test_meeting_point_editable_with_confirmed_volunteers(postal_codes, first_aid):
+    org = make_org()
+    need = need_with_details(org, first_aid)
+    vol = make_volunteer("ana", skills=[first_aid])
+    assert accept(vol, need).status_code == 201
+
+    r = client_for(org.user).patch(
+        f"/api/needs/{need.id}/", {"meeting_point": "Plaza Nueva 3"}, format="json"
+    )
+    assert r.status_code == 200
+    assert my_participations(vol)[0]["details"]["meeting_point"] == "Plaza Nueva 3"
