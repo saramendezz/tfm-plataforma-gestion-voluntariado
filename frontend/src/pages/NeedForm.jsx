@@ -7,6 +7,8 @@ import SkillPicker from "../SkillPicker";
 const EMPTY = {
   title: "",
   description: "",
+  meeting_point: "",
+  instructions: "",
   municipality: "",
   province: "",
   postal_code: "",
@@ -54,6 +56,8 @@ export default function NeedForm() {
     const body = {
       title: form.title,
       description: form.description,
+      meeting_point: form.meeting_point,
+      instructions: form.instructions,
       municipality: form.municipality,
       province: form.province,
       postal_code: form.postal_code,
@@ -77,8 +81,9 @@ export default function NeedForm() {
       {closed && <p className="error">Esta necesidad está cerrada y no se puede modificar.</p>}
       {locked && !closed && (
         <p className="hint">
-          Hay {confirmed} voluntario(s) apuntado(s): no se pueden cambiar las fechas, el lugar ni
-          las habilidades, ni reducir las plazas por debajo de esa cifra.
+          Hay {confirmed} voluntario(s) apuntado(s): no se pueden cambiar las fechas, el municipio
+          y el código postal ni las habilidades, ni reducir las plazas por debajo de esa cifra. El
+          lugar de encuentro y las instrucciones sí se pueden actualizar.
         </p>
       )}
       <form onSubmit={onSubmit}>
@@ -110,6 +115,33 @@ export default function NeedForm() {
           <label>
             Fin
             <input name="end_at" type="datetime-local" value={form.end_at} onChange={onChange} disabled={locked} required />
+          </label>
+                    <label>
+            Lugar de encuentro (dirección exacta)
+            <input
+              name="meeting_point"
+              value={form.meeting_point ?? ""}
+              onChange={onChange}
+              maxLength={255}
+              placeholder="Calle, número, referencia del punto de encuentro"
+            />
+            <span className="hint">
+              Solo lo verán los voluntarios que hayan aceptado participar.
+            </span>
+          </label>
+          <label>
+            Instrucciones para los voluntarios
+            <textarea
+              name="instructions"
+              value={form.instructions ?? ""}
+              onChange={onChange}
+              maxLength={1000}
+              rows={4}
+              placeholder="A quién preguntar, qué llevar, cómo acceder…"
+            />
+            <span className="hint">
+              Solo las verán los voluntarios que hayan aceptado participar.
+            </span>
           </label>
           <label>
             Voluntarios necesarios

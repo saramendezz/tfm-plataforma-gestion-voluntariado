@@ -25,6 +25,8 @@ class NeedSerializer(serializers.ModelSerializer):
             "id",
             "title",
             "description",
+            "meeting_point",
+            "instructions",
             "required_skills",
             "municipality",
             "province",

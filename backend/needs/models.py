@@ -14,6 +14,8 @@ class Need(Location):
     )
     title = models.CharField(max_length=120)
     description = models.CharField(max_length=500, blank=True)
+    meeting_point = models.CharField(max_length=255, blank=True)
+    instructions = models.TextField(max_length=1000, blank=True)
     required_skills = models.ManyToManyField(
         Skill,
         blank=True,

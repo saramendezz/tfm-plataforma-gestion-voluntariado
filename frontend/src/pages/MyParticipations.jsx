@@ -60,6 +60,38 @@ export default function MyParticipations() {
             {formatDateTime(item.need.start_at)} → {formatDateTime(item.need.end_at)}
           </p>
           <p>Te apuntaste el {formatDateTime(item.accepted_at)}</p>
+          {item.details && (
+            <section className="details">
+              <h3>Información para acudir</h3>
+              <dl>
+                <dt>Lugar de encuentro</dt>
+                <dd>{item.details.meeting_point || "La organización aún no lo ha indicado."}</dd>
+                <dt>Instrucciones</dt>
+                <dd className="pre">
+                  {item.details.instructions || "Sin instrucciones adicionales por ahora."}
+                </dd>
+                <dt>Contacto de la organización</dt>
+                <dd>
+                  {item.details.contact.name}
+                  {item.details.contact.phone && (
+                    <>
+                      {" · "}
+                      <a href={`tel:${item.details.contact.phone}`}>{item.details.contact.phone}</a>
+                    </>
+                  )}
+                  {item.details.contact.email && (
+                    <>
+                      {" · "}
+                      <a href={`mailto:${item.details.contact.email}`}>{item.details.contact.email}</a>
+                    </>
+                  )}
+                </dd>
+              </dl>
+              <p className="hint">
+                Esta información puede cambiar: consúltala de nuevo antes de acudir.
+              </p>
+            </section>
+          )}
           {item.can_withdraw && (
             <div className="actions">
               <button className="danger" onClick={() => withdraw(item)}>

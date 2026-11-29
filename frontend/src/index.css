@@ -213,3 +213,20 @@ button.secondary, .button.secondary {
   .meta li { flex-direction: column; gap: 0; }
   .meta li span { flex: none; }
 }
+
+/* Información para acudir (participaciones confirmadas) */
+.details {
+  margin: 0.75rem 0;
+  padding: 0.75rem 1rem;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: var(--radius);
+}
+.details h3 { margin: 0 0 0.5rem; font-size: 1rem; }
+.details dl { margin: 0; display: grid; gap: 0.15rem; }
+.details dt {
+  font-size: 0.8rem; color: var(--text-muted);
+  text-transform: uppercase; letter-spacing: 0.03em; margin-top: 0.5rem;
+}
+.details dd { margin: 0; }
+.details .pre { white-space: pre-line; }

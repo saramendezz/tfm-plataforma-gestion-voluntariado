@@ -14,7 +14,7 @@ from .services import ParticipationError, accept, remove, withdraw
 
 def participation_payload(p):
     need = p.need
-    return {
+    payload = {
         "id": p.id,
         "status": p.status,
         "accepted_at": p.created_at,
@@ -30,8 +30,21 @@ def participation_payload(p):
         },
         "can_withdraw": p.status == Participation.Status.CONFIRMED
         and need.start_at > timezone.now(),
+        "details": None,
     }
-
+    # Información para acudir: solo con la participación confirmada
+    if p.status == Participation.Status.CONFIRMED:
+        org = need.organization
+        payload["details"] = {
+            "meeting_point": need.meeting_point,
+            "instructions": need.instructions,
+            "contact": {
+                "name": org.name,
+                "phone": org.phone,
+                "email": org.user.email,
+            },
+        }
+    return payload
 
 class AcceptView(APIView):
     permission_classes = [IsVolunteer]
@@ -52,7 +65,7 @@ class MyParticipationsView(APIView):
     def get(self, request):
         participations = Participation.objects.filter(
             volunteer__user=request.user
-        ).select_related("need__organization")
+        ).select_related("need__organization__user")
         return Response([participation_payload(p) for p in participations])
 
 
@@ -61,7 +74,7 @@ class WithdrawView(APIView):
 
     def post(self, request, pk):
         participation = get_object_or_404(
-            Participation.objects.select_related("need__organization"),
+            Participation.objects.select_related("need__organization__user"),
             pk=pk,
             volunteer__user=request.user,
         )
