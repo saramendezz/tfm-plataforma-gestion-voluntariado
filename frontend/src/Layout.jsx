@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "./AuthContext";
+import NotificationBell from "./NotificationBell";
 
 const ROLE_LABELS = {
   volunteer: "Voluntario",
@@ -35,8 +36,11 @@ export default function Layout() {
           </nav>
         )}
         {user && (
-          <span>
-            {user.username} ({ROLE_LABELS[user.role]}){" "}
+          <span className="userbox">
+            {user.role !== "admin" && <NotificationBell />}
+            <span>
+              {user.username} ({ROLE_LABELS[user.role]})
+            </span>
             <button onClick={handleLogout}>Salir</button>
           </span>
         )}

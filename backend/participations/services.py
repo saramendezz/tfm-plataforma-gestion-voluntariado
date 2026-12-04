@@ -4,6 +4,7 @@ from django.utils import timezone
 from matching.services import evaluate, load_coordinates
 from needs.models import Need
 from profiles.models import VolunteerProfile
+from notifications.services import notify
 
 from .models import Participation
 
@@ -58,7 +59,13 @@ def accept(volunteer, need):
                 "Ya participas en otra necesidad que se solapa con esta."
             )
 
-        return Participation.objects.create(volunteer=volunteer, need=need)
+        participation = Participation.objects.create(volunteer=volunteer, need=need)
+        notify(
+            need.organization.user,
+            f"{volunteer.user.username} se ha apuntado a «{need.title}».",
+            f"/necesidades/{need.id}/voluntarios",
+        )
+        return participation
 
 
 def _end(participation, status):
@@ -73,7 +80,14 @@ def withdraw(participation):
         raise ParticipationError("La participación ya no está activa.")
     if participation.need.start_at <= timezone.now():
         raise ParticipationError("No puedes retirarte: la necesidad ya ha comenzado.")
-    return _end(participation, Participation.Status.WITHDRAWN)
+    result = _end(participation, Participation.Status.WITHDRAWN)
+    need = participation.need
+    notify(
+        need.organization.user,
+        f"{participation.volunteer.user.username} se ha retirado de «{need.title}».",
+        f"/necesidades/{need.id}/voluntarios",
+    )
+    return result
 
 
 def remove(participation):
@@ -81,4 +95,10 @@ def remove(participation):
         raise ParticipationError("La participación ya no está activa.")
     if participation.need.end_at <= timezone.now():
         raise ParticipationError("La necesidad ya ha terminado.")
-    return _end(participation, Participation.Status.REMOVED)
+    result = _end(participation, Participation.Status.REMOVED)
+    notify(
+        participation.volunteer.user,
+        f"La organización ha retirado tu participación en «{participation.need.title}».",
+        "/mis-participaciones",
+    )
+    return result

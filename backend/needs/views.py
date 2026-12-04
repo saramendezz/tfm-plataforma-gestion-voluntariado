@@ -5,6 +5,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts.permissions import IsVerifiedOrganization
+from notifications.services import notify_confirmed
 
 from .models import Need
 from .serializers import NeedSerializer
@@ -35,6 +36,12 @@ class NeedListCreateView(generics.ListCreateAPIView):
         serializer.save(organization=self.request.user.organization_profile)
 
 
+NOTIFIED_FIELDS = {
+    "meeting_point": "el lugar de encuentro",
+    "instructions": "las instrucciones",
+}
+
+
 class NeedDetailView(generics.RetrieveUpdateDestroyAPIView):
     serializer_class = NeedSerializer
     permission_classes = [IsVerifiedOrganization]
@@ -44,6 +51,18 @@ class NeedDetailView(generics.RetrieveUpdateDestroyAPIView):
             Need.objects.filter(organization=self.request.user.organization_profile)
         )
 
+    def perform_update(self, serializer):
+        before = {f: getattr(serializer.instance, f) for f in NOTIFIED_FIELDS}
+        need = serializer.save()
+        changed = [
+            label for f, label in NOTIFIED_FIELDS.items() if getattr(need, f) != before[f]
+        ]
+        if changed:
+            notify_confirmed(
+                need,
+                f"La organización ha actualizado {' y '.join(changed)} de «{need.title}».",
+            )
+
 
 class NeedCloseView(APIView):
     permission_classes = [IsVerifiedOrganization]
@@ -52,6 +71,9 @@ class NeedCloseView(APIView):
         need = get_object_or_404(
             Need, pk=pk, organization=request.user.organization_profile
         )
+        was_open = need.status != Need.Status.CLOSED
         need.status = Need.Status.CLOSED
         need.save(update_fields=["status", "updated_at"])
+        if was_open:
+            notify_confirmed(need, f"La necesidad «{need.title}» se ha cerrado.")
         return Response(NeedSerializer(need).data)

@@ -31,6 +31,7 @@ INSTALLED_APPS = [
     "needs",
     "matching",
     "participations",
+    "notifications",
 ]
 
 MIDDLEWARE = [

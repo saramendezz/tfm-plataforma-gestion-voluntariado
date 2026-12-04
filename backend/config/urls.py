@@ -15,4 +15,5 @@ urlpatterns = [
     path("api/", include("needs.urls")),
     path("api/", include("matching.urls")),
     path("api/", include("participations.urls")),
+    path("api/", include("notifications.urls")),
 ]
